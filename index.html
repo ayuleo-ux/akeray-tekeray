@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="author" content="Ayele Dachow (አየለ ዳጮ)" />
+  <title>አከራይ ተከራይ | Akeray Tekeray</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --accent: #f59e0b;
+      --text: #f8fafc; --muted: #94a3b8; --border: #334155;
+      --green: #10b981; --red: #ef4444; --blue: #0284c7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 92px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(10px);
+      padding: 12px 14px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 34px; height: 34px; }
+    .brand h1 { font-size: 17px; font-weight: 800; color: var(--accent); }
+    .brand span { font-size: 11px; color: var(--muted); display: block; }
+    .header-right { display: flex; align-items: center; gap: 6px; }
+    .lang-btn {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 10px; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    #installBtn {
+      display: none; background: var(--accent); color: #000; border: none;
+      padding: 7px 10px; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    .container { padding: 14px; max-width: 620px; margin: 0 auto; }
+    input, select, textarea {
+      width: 100%; background: var(--card); border: 1px solid var(--border);
+      color: var(--text); padding: 11px 12px; border-radius: 12px; font-size: 14px; outline: none; margin-bottom: 10px;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 6px; }
+    .chip {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 7px 13px; border-radius: 20px; font-size: 12px; white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: var(--accent); color: #000; font-weight: 700; border-color: var(--accent); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .badge {
+      background: rgba(245, 158, 11, 0.16); color: var(--accent);
+      padding: 4px 9px; border-radius: 8px; font-size: 11px; font-weight: 700;
+    }
+    .sample-badge {
+      background: rgba(148, 163, 184, 0.18); color: #cbd5e1;
+      padding: 4px 9px; border-radius: 8px; font-size: 11px; font-weight: 700;
+    }
+    .exp-badge {
+      background: rgba(56, 189, 248, 0.15); color: #7dd3fc;
+      padding: 4px 9px; border-radius: 8px; font-size: 11px; font-weight: 700;
+    }
+    .mode-pill {
+      display: inline-block; padding: 5px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; margin-bottom: 10px;
+    }
+    .mode-free { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
+    .mode-paid { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45); }
+    .pay-box {
+      background: rgba(15, 23, 42, 0.75); border: 1px dashed var(--accent);
+      border-radius: 12px; padding: 12px; margin-bottom: 12px;
+    }
+    .price { font-size: 17px; font-weight: 800; color: var(--green); }
+    .title { font-size: 16px; font-weight: 700; margin-bottom: 5px; }
+    .meta { font-size: 13px; color: var(--muted); margin-bottom: 10px; line-height: 1.5; }
+    .photos-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      gap: 8px; margin-bottom: 12px;
+    }
+    .photos-grid img {
+      width: 100%; height: 115px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .preview-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .preview-item { width: 82px; height: 82px; }
+    .preview-item img {
+      width: 100%; height: 100%; object-fit: cover; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      flex: 1; min-width: 90px; text-align: center; text-decoration: none; padding: 9px 10px; border-radius: 10px;
+      font-weight: 700; font-size: 12px; border: none; cursor: pointer;
+    }
+    .btn-call { background: var(--accent); color: #000; }
+    .btn-sample-lock { background: #334155; color: #cbd5e1; cursor: not-allowed; }
+    .btn-tg { background: var(--blue); color: #fff; }
+    .btn-edit { background: #475569; color: #fff; }
+    .btn-del { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .tab-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #0b1120;
+      border-top: 1px solid var(--border); display: flex; padding: 8px 0; z-index: 30;
+    }
+    .tab {
+      flex: 1; background: none; border: none; color: var(--muted);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .tab.active { color: var(--accent); }
+    .view { display: none; }
+    .view.active { display: block; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .hint { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .copyright-box {
+      margin-top: 18px; padding: 12px; border-radius: 12px;
+      background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border);
+      text-align: center; font-size: 12px; color: var(--muted); line-height: 1.6;
+    }
+    .copyright-box strong { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img src="icon.svg" alt="Logo" />
+    <div>
+      <h1 id="appTitle">አከራይ ተከራይ</h1>
+      <span id="appSub">መላ ኢትዮጵያ የቤት ኪራይ</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
+    <button id="installBtn" onclick="installApp()">📲</button>
+  </div>
+</header>
+
+<div id="view-home" class="container view active">
+  <input type="text" id="searchInput" oninput="renderHouses()" />
+  <div class="chips" id="chipsBox"></div>
+  <div id="houseList"></div>
+</div>
+
+<div id="view-post" class="container view">
+  <div class="card">
+    <h2 id="formHeading" style="font-size:17px; margin-bottom:8px; color:var(--accent);"></h2>
+    <div id="listingModeBadge" class="mode-pill mode-free"></div>
+    <input type="hidden" id="editId" />
+
+    <label id="lblTitle"></label>
+    <input type="text" id="pTitle" />
+
+    <label id="lblLoc"></label>
+    <input type="text" id="pLoc" />
+
+    <label id="lblType"></label>
+    <select id="pType"></select>
+
+    <label id="lblPrice"></label>
+    <input type="number" id="pPrice" />
+
+    <label id="lblPhone"></label>
+    <input type="tel" id="pPhone" />
+
+    <label id="lblPhotos"></label>
+    <input type="file" id="pPhotos" accept="image/*" multiple onchange="handlePhotoSelect(event)" />
+    <div class="hint" id="photoHint"></div>
+    <div class="preview-list" id="photoPreview"></div>
+
+    <label id="lblDesc"></label>
+    <textarea id="pDesc" rows="3"></textarea>
+
+    <div id="paymentSection" class="pay-box" style="display:none;">
+      <div id="payBoxTitle" style="font-weight:800; color:var(--accent); margin-bottom:6px; font-size:14px;"></div>
+      <p id="payBoxInfo" class="meta" style="margin-bottom:8px;"></p>
+      <label id="lblPayRef"></label>
+      <input type="text" id="pPayRef" />
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-call" style="padding:12px; font-size:14px;" id="submitBtn" onclick="saveHouse()"></button>
+      <button class="btn btn-edit" style="display:none; padding:12px;" id="cancelEditBtn" onclick="cancelEdit()"></button>
+    </div>
+  </div>
+</div>
+
+<div id="view-share" class="container view">
+  <div class="card">
+    <h2 id="shareHeading" style="font-size:17px; margin-bottom:8px; color:var(--accent);"></h2>
+    <p id="shareDesc" class="meta"></p>
+    <div class="actions">
+      <button class="btn btn-call" style="padding:12px;" id="shareAppBtn" onclick="shareAppToFriends()"></button>
+      <button class="btn btn-tg" style="padding:12px;" id="copyLinkBtn" onclick="copyAppLink()"></button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 id="installHeading" style="font-size:17px; margin-bottom:8px; color:var(--accent);"></h2>
+    <p id="installBody" class="meta"></p>
+  </div>
+
+  <div class="copyright-box" id="copyrightBox"></div>
+</div>
+
+<nav class="tab-bar">
+  <button class="tab active" id="tabHome" onclick="switchTab('home', this)"></button>
+  <button class="tab" id="tabPost" onclick="switchTab('post', this)"></button>
+  <button class="tab" id="tabShare" onclick="switchTab('share', this)"></button>
+</nav>
+
+<script>
+  const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+  const APPS_SCRIPT_URL = "";
+
+  let lang = localStorage.getItem("akeray_lang") || "am";
+  let currentType = "all";
+  let currentPhotos = [];
+
+  const samplePhotosVilla = ["samples/v1.jpg", "samples/v2.jpg", "samples/v3.jpg", "samples/v4.jpg"];
+  const samplePhotosCondo = ["samples/c1.jpg", "samples/c2.jpg", "samples/c3.jpg", "samples/c4.jpg"];
+  const samplePhotosShop = ["samples/s1.jpg", "samples/s2.jpg", "samples/s3.jpg", "samples/s4.jpg"];
+
+  // በነባሪነት ሙሉ በሙሉ ፍሪ (OFF) ሆኖ ይጀምራል
+  const defaultSettings = {
+    paidMode: false,
+    feeBirr: 100,
+    method: "Telebirr",
+    account: "0911000000"
+  };
+
+  function loadSettings() {
+    try {
+      return { ...defaultSettings, ...JSON.parse(localStorage.getItem("akeray_settings_cfg") || "{}") };
+    } catch (e) {
+      return { ...defaultSettings };
+    }
+  }
+
+  const i18n = {
+    am: {
+      appTitle: "አከራይ ተከራይ",
+      appSub: "መላ ኢትዮጵያ የቤት ኪራይ",
+      langBtn: "EN",
+      searchPlaceholder: "ከተማ፣ ሰፈር ወይም የቤት አይነት ፈልግ (ለምሳሌ፡ አዲስ አበባ፣ ባሕር ዳር)...",
+      types: {
+        all: "ሁሉም",
+        condo: "ኮንዶሚኒየም",
+        villa: "ቪላ / ግቢ",
+        service: "ሰርቪስ",
+        shop: "ሱቅ / ንግድ"
+      },
+      perMonth: "ብር/ወር",
+      sampleBadge: "ሳምፕል (4 ፎቶ)",
+      sampleLockedBtn: "🔒 ለሳምፕል ብቻ (መደወል አይቻልም)",
+      callBtn: "📞 ደውል",
+      shareBtn: "✈️ ሼር",
+      editBtn: "✏️ ኤዲት",
+      delBtn: "🗑️ ዲሊት",
+      daysLeft: (d) => `⏳ ቀሪ፡ ${d} ቀን (ማክሲመም 7 ቀን)`,
+      modeFreeBadge: "🟢 የፖስት ሁኔታ፡ ነጻ (FREE)",
+      modePaidBadge: (fee, method) => `🟡 የፖስት ሁኔታ፡ በክፍያ (PAID) — ${fee} ብር በ${method}`,
+      formHeadingNew: "➕ የሚከራይ ቤት መዝግብ (ማክሲመም 7 ቀን ይቆያል)",
+      formHeadingEdit: "✏️ የተመዘገበ ቤት አስተካክል",
+      lblTitle: "የቤቱ ርዕስ",
+      phTitle: "ለምሳሌ፡ ባለ 2 መኝታ ቤት",
+      lblLoc: "ከተማ / ሰፈር / አካባቢ",
+      phLoc: "ለምሳሌ፡ አዲስ አበባ - ቦሌ / ሐዋሳ / ጎንደር",
+      lblType: "የቤት አይነት",
+      lblPrice: "ወርሃዊ ኪራይ (በብር)",
+      phPrice: "ለምሳሌ፡ 14000",
+      lblPhone: "ስልክ ቁጥር",
+      phPhone: "09...",
+      lblPhotos: "ፎቶዎች (እስከ 5 ፎቶ ብቻ)",
+      photoHint: "ማክሲመም 5 ፎቶ መምረጥ ይቻላል። ፖስት 7 ቀን ብቻ ይቆያል።",
+      lblDesc: "ተጨማሪ መግለጫ",
+      phDesc: "ውሃ፣ መብራት፣ ግቢ ወይም የክፍያ ሁኔታ...",
+      payBoxTitle: "💳 የፖስት ክፍያ ማረጋገጫ (Payment Required)",
+      payBoxInfo: (fee, method, acc) => `ፖስት ለማድረግ <b>${fee} ብር</b> በ <b>${method}</b> ወደ <b>${acc}</b> ይላኩና የክፍያ መለያ ቁጥር (Transaction ID) ከታች ያስገቡ።`,
+      lblPayRef: "የክፍያ መለያ ቁጥር / Transaction ID",
+      phPayRef: "ለምሳሌ፡ TX123456789",
+      submitNew: "ቤቱን አስመዝግብ",
+      submitEdit: "ለውጡን አስቀምጥ",
+      cancelEdit: "ሰርዝ",
+      tabHome: "🏠<br/>ቤቶች",
+      tabPost: "➕<br/>ቤት መዝግብ",
+      tabShare: "📤<br/>ሼር / አፕ",
+      emptyList: "ምንም የተገኘ ቤት የለም።",
+      alertRequired: "እባክዎ ርዕስ፣ አካባቢ፣ ዋጋ እና ስልክ ቁጥር ያስገቡ።",
+      alertPayRefRequired: "ፖስት በክፍያ (PAID) ስለሆነ የክፍያ መለያ ቁጥር ያስገቡ።",
+      alertMaxPhotos: "እስከ 5 ፎቶ ብቻ መምረጥ ይቻላል። የመጀመሪያዎቹ 5 ፎቶዎች ተወስደዋል።",
+      alertSaved: "ቤቱ ተመዝግቧል! (ለ 7 ቀናት ይቆያል)",
+      alertUpdated: "ለውጡ በተሳካ ሁኔታ ተቀምጧል።",
+      confirmDel: "ይህንን ቤት ማጥፋት እርግጠኛ ነህ?",
+      shareHeading: "📤 አፑን ለጓደኞች ሼር ያድርጉ",
+      shareDesc: "አከራይ ተከራይ መተግበሪያን በመላ ኢትዮጵያ ላሉ ጓደኞችዎ ወይም ቤት ለሚፈልጉ ሰዎች በቀላሉ ያጋሩ።",
+      shareAppBtn: "📤 አፑን ሼር አድርግ",
+      copyLinkBtn: "📋 ሊንክ ኮፒ አድርግ",
+      linkCopied: "የአፑ ሊንክ ኮፒ ተደርጓል!",
+      shareMsg: "አከራይ ተከራይ (Akeray Tekeray) — በመላ ኢትዮጵያ የቤት ኪራይ መተግበሪያ፦ ",
+      installHeading: "📲 በስልክ ሆም ስክሪን ላይ መጫን",
+      installBody: "• በብሮውዘር ምናሌ (⋮) <b>Add to Home screen</b> ወይም <b>Install app</b> በመጫን እንደ ሙሉ አፕ ያስቀምጡ።<br/>• ፖስት የተደረገ ቤት ማክሲመም <b>1 ሳምንት (7 ቀናት)</b> ይቆያል።<br/>• ሳምፕል ቤቶች እያንዳንዳቸው 4 ፎቶዎች አሏቸው፤ ለማሳያ ናቸውና መደወል አይቻልባቸውም።",
+      copyrightHtml: "© 2026 <strong>አከራይ ተከራይ (Akeray Tekeray)</strong><br/>ባለቤት፡ <strong>አየለ ዳጮ (Ayele Dachow)</strong> • መብቱ በሕግ የተጠበቀ ነው።"
+    },
+    en: {
+      appTitle: "Akeray Tekeray",
+      appSub: "All Ethiopia Rentals",
+      langBtn: "አማ",
+      searchPlaceholder: "Search city, area, or property type (e.g., Addis Ababa, Hawassa)...",
+      types: {
+        all: "All",
+        condo: "Condominium",
+        villa: "Villa / Compound",
+        service: "Service",
+        shop: "Shop / Commercial"
+      },
+      perMonth: "ETB/mo",
+      sampleBadge: "SAMPLE (4 PHOTOS)",
+      sampleLockedBtn: "🔒 Sample Only (Calling Disabled)",
+      callBtn: "📞 Call",
+      shareBtn: "✈️ Share",
+      editBtn: "✏️ Edit",
+      delBtn: "🗑️ Delete",
+      daysLeft: (d) => `⏳ ${d}d left (Max 1 week)`,
+      modeFreeBadge: "🟢 Posting Status: FREE",
+      modePaidBadge: (fee, method) => `🟡 Posting Status: PAID — ${fee} ETB via ${method}`,
+      formHeadingNew: "➕ Post Rental Property (Max 1 Week)",
+      formHeadingEdit: "✏️ Edit Property Listing",
+      lblTitle: "Property Title",
+      phTitle: "e.g., Modern 2-Bedroom House",
+      lblLoc: "City / Neighborhood / Area",
+      phLoc: "e.g., Addis Ababa - Bole / Hawassa / Gondar",
+      lblType: "Property Type",
+      lblPrice: "Monthly Rent (ETB)",
+      phPrice: "e.g., 14000",
+      lblPhone: "Phone Number",
+      phPhone: "09...",
+      lblPhotos: "Photos (Up to 5 photos max)",
+      photoHint: "Maximum 5 photos allowed. Listings stay active for up to 1 week (7 days).",
+      lblDesc: "Description",
+      phDesc: "Water, power, compound, or payment terms...",
+      payBoxTitle: "💳 Listing Payment Verification (Payment Required)",
+      payBoxInfo: (fee, method, acc) => `Send <b>${fee} ETB</b> via <b>${method}</b> to <b>${acc}</b> and enter your Transaction ID below.`,
+      lblPayRef: "Payment Reference / Transaction ID",
+      phPayRef: "e.g., TX123456789",
+      submitNew: "Publish Listing",
+      submitEdit: "Save Changes",
+      cancelEdit: "Cancel",
+      tabHome: "🏠<br/>Listings",
+      tabPost: "➕<br/>Post House",
+      tabShare: "📤<br/>Share / App",
+      emptyList: "No matching properties found.",
+      alertRequired: "Please enter title, location, price, and phone number.",
+      alertPayRefRequired: "Paid mode is ON. Please enter a payment reference / Transaction ID.",
+      alertMaxPhotos: "Maximum 5 photos allowed. First 5 photos were selected.",
+      alertSaved: "Listing published! (Valid for up to 7 days)",
+      alertUpdated: "Listing updated successfully.",
+      confirmDel: "Are you sure you want to delete this listing?",
+      shareHeading: "📤 Share App with Friends",
+      shareDesc: "Share Akeray Tekeray with friends and people looking for rentals across Ethiopia.",
+      shareAppBtn: "📤 Share App",
+      copyLinkBtn: "📋 Copy Link",
+      linkCopied: "App link copied!",
+      shareMsg: "Akeray Tekeray — Rental app across Ethiopia: ",
+      installHeading: "📲 Install on Home Screen",
+      installBody: "• Tap browser menu (⋮) -> <b>Add to Home screen</b> or <b>Install app</b> to use it like a standalone app.<br/>• Listings remain active for a maximum of <b>1 week (7 days)</b>.<br/>• Sample listings include 4 photos each for preview and calling is disabled.",
+      copyrightHtml: "© 2026 <strong>Akeray Tekeray (አከራይ ተከራይ)</strong><br/>Owner: <strong>Ayele Dachow (አየለ ዳጮ)</strong> • All Rights Reserved."
+    }
+  };
+
+  const sampleHouses = [
+    {
+      id: "sample-1",
+      isSample: true,
+      type: "villa",
+      price: "14,000",
+      phone: "0911000000",
+      createdAt: Date.now(),
+      photos: samplePhotosVilla,
+      am: { title: "ዘመናዊ ባለ 2 መኝታ ቤት", loc: "አዲስ አበባ - ዋና መንገድ ቅርብ", desc: "የራሱ ቆጣሪ እና ንጹሕ ውሃ ያለው፣ ሰላማዊ ግቢ።" },
+      en: { title: "Modern 2-Bedroom House", loc: "Addis Ababa - Near Main Road", desc: "Private meter, clean water, and calm compound." }
+    },
+    {
+      id: "sample-2",
+      isSample: true,
+      type: "condo",
+      price: "11,500",
+      phone: "0911000000",
+      createdAt: Date.now(),
+      photos: samplePhotosCondo,
+      am: { title: "ባለ 1 መኝታ ኮንዶሚኒየም", loc: "አዲስ አበባ - የትራንስፖርት ቅርብ", desc: "ለትራንስፖርት ቅርብ፣ ንጹሕ ቤት።" },
+      en: { title: "1-Bedroom Condominium", loc: "Addis Ababa - Transit Nearby", desc: "Close to transport, clean and well-kept unit." }
+    },
+    {
+      id: "sample-3",
+      isSample: true,
+      type: "shop",
+      price: "18,000",
+      phone: "0911000000",
+      createdAt: Date.now(),
+      photos: samplePhotosShop,
+      am: { title: "የንግድ ሱቅ", loc: "የገበያ ማዕከል አካባቢ", desc: "ለንግድ ምቹ ቦታ።" },
+      en: { title: "Commercial Shop", loc: "Near Market Area", desc: "Great location for retail or business." }
+    }
+  ];
+
+  function loadUserHouses() {
+    let raw = [];
+    try { raw = JSON.parse(localStorage.getItem("akeray_user_houses") || "[]"); } catch (e) { raw = []; }
+    const now = Date.now();
+    const valid = raw.filter(item => (now - Number(item.createdAt || now)) <= ONE_WEEK_MS);
+    if (valid.length !== raw.length) {
+      localStorage.setItem("akeray_user_houses", JSON.stringify(valid));
+    }
+    return valid;
+  }
+
+  function saveUserHouses(list) {
+    localStorage.setItem("akeray_user_houses", JSON.stringify(list));
+  }
+
+  function toggleLang() {
+    lang = (lang === "am") ? "en" : "am";
+    localStorage.setItem("akeray_lang", lang);
+    document.documentElement.lang = lang;
+    applyTranslations();
+    renderHouses();
+  }
+
+  function applyTranslations() {
+    const t = i18n[lang];
+    const cfg = loadSettings();
+    document.getElementById("appTitle").textContent = t.appTitle;
+    document.getElementById("appSub").textContent = t.appSub;
+    document.getElementById("langBtn").textContent = t.langBtn;
+    document.getElementById("searchInput").placeholder = t.searchPlaceholder;
+
+    document.getElementById("chipsBox").innerHTML = Object.entries(t.types).map(([key, label]) =>
+      `<div class="chip ${currentType === key ? 'active' : ''}" onclick="filterType('${key}', this)">${label}</div>`
+    ).join("");
+
+    const pType = document.getElementById("pType");
+    const prevTypeVal = pType.value || "condo";
+    pType.innerHTML = Object.entries(t.types)
+      .filter(([k]) => k !== "all")
+      .map(([k, label]) => `<option value="${k}">${label}</option>`)
+      .join("");
+    pType.value = prevTypeVal;
+
+    const isEditing = Boolean(document.getElementById("editId").value);
+    document.getElementById("formHeading").textContent = isEditing ? t.formHeadingEdit : t.formHeadingNew;
+    document.getElementById("lblTitle").textContent = t.lblTitle;
+    document.getElementById("pTitle").placeholder = t.phTitle;
+    document.getElementById("lblLoc").textContent = t.lblLoc;
+    document.getElementById("pLoc").placeholder = t.phLoc;
+    document.getElementById("lblType").textContent = t.lblType;
+    document.getElementById("lblPrice").textContent = t.lblPrice;
+    document.getElementById("pPrice").placeholder = t.phPrice;
+    document.getElementById("lblPhone").textContent = t.lblPhone;
+    document.getElementById("pPhone").placeholder = t.phPhone;
+    document.getElementById("lblPhotos").textContent = t.lblPhotos;
+    document.getElementById("photoHint").textContent = t.photoHint;
+    document.getElementById("lblDesc").textContent = t.lblDesc;
+    document.getElementById("pDesc").placeholder = t.phDesc;
+    document.getElementById("submitBtn").textContent = isEditing ? t.submitEdit : t.submitNew;
+    document.getElementById("cancelEditBtn").textContent = t.cancelEdit;
+
+    const modeBadge = document.getElementById("listingModeBadge");
+    const paySection = document.getElementById("paymentSection");
+    if (cfg.paidMode) {
+      modeBadge.className = "mode-pill mode-paid";
+      modeBadge.textContent = t.modePaidBadge(cfg.feeBirr, cfg.method);
+      paySection.style.display = "block";
+      document.getElementById("payBoxTitle").textContent = t.payBoxTitle;
+      document.getElementById("payBoxInfo").innerHTML = t.payBoxInfo(cfg.feeBirr, cfg.method, cfg.account);
+      document.getElementById("lblPayRef").textContent = t.lblPayRef;
+      document.getElementById("pPayRef").placeholder = t.phPayRef;
+    } else {
+      modeBadge.className = "mode-pill mode-free";
+      modeBadge.textContent = t.modeFreeBadge;
+      paySection.style.display = "none";
+    }
+
+    document.getElementById("tabHome").innerHTML = t.tabHome;
+    document.getElementById("tabPost").innerHTML = t.tabPost;
+    document.getElementById("tabShare").innerHTML = t.tabShare;
+
+    document.getElementById("shareHeading").textContent = t.shareHeading;
+    document.getElementById("shareDesc").textContent = t.shareDesc;
+    document.getElementById("shareAppBtn").textContent = t.shareAppBtn;
+    document.getElementById("copyLinkBtn").textContent = t.copyLinkBtn;
+    document.getElementById("installHeading").textContent = t.installHeading;
+    document.getElementById("installBody").innerHTML = t.installBody;
+    document.getElementById("copyrightBox").innerHTML = t.copyrightHtml;
+  }
+
+  async function shareAppToFriends() {
+    const t = i18n[lang];
+    const text = t.shareMsg + location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: t.appTitle, text: text, url: location.href });
+        return;
+      } catch (e) {}
+    }
+    window.open("https://t.me/share/url?url=" + encodeURIComponent(location.href) + "&text=" + encodeURIComponent(t.shareMsg), "_blank");
+  }
+
+  function copyAppLink() {
+    const t = i18n[lang];
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(location.href).then(() => alert(t.linkCopied)).catch(() => prompt(t.linkCopied, location.href));
+    } else {
+      prompt(t.linkCopied, location.href);
+    }
+  }
+
+  function filterType(type, el) {
+    currentType = type;
+    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    el.classList.add("active");
+    renderHouses();
+  }
+
+  function handlePhotoSelect(event) {
+    const files = Array.from(event.target.files || []);
+    if (!files.length) return;
+    const t = i18n[lang];
+    let selected = files;
+    if (files.length > 5) {
+      alert(t.alertMaxPhotos);
+      selected = files.slice(0, 5);
+    }
+
+    currentPhotos = [];
+    let loaded = 0;
+    selected.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        currentPhotos.push(e.target.result);
+        loaded++;
+        if (loaded === selected.length) {
+          renderPhotoPreview();
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderPhotoPreview() {
+    document.getElementById("photoPreview").innerHTML = currentPhotos.map(src =>
+      `<div class="preview-item"><img src="${src}" alt="photo" /></div>`
+    ).join("");
+  }
+
+  function renderHouses() {
+    const t = i18n[lang];
+    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    const userHouses = loadUserHouses();
+    const all = [...userHouses, ...sampleHouses];
+
+    const filtered = all.filter(item => {
+      const matchType = (currentType === "all") || (item.type === currentType);
+      const title = (item[lang]?.title || item.title || "").toLowerCase();
+      const loc = (item[lang]?.loc || item.loc || "").toLowerCase();
+      const desc = (item[lang]?.desc || item.desc || "").toLowerCase();
+      const matchText = !q || title.includes(q) || loc.includes(q) || desc.includes(q);
+      return matchType && matchText;
+    });
+
+    const list = document.getElementById("houseList");
+    if (!filtered.length) {
+      list.innerHTML = `<div class="card"><p class="meta">${t.emptyList}</p></div>`;
+      return;
+    }
+
+    const now = Date.now();
+    list.innerHTML = filtered.map(item => {
+      const title = item[lang]?.title || item.title || "";
+      const loc = item[lang]?.loc || item.loc || "";
+      const desc = item[lang]?.desc || item.desc || "";
+      const typeLabel = t.types[item.type] || item.type;
+      const numPrice = Number(String(item.price || "0").replace(/,/g, "")).toLocaleString();
+
+      let topBadges = `<span class="badge">${typeLabel}</span>`;
+      if (item.isSample) {
+        topBadges += `<span class="sample-badge">${t.sampleBadge}</span>`;
+      } else {
+        const remMs = Math.max(0, ONE_WEEK_MS - (now - Number(item.createdAt || now)));
+        const remDays = Math.max(1, Math.ceil(remMs / (24 * 60 * 60 * 1000)));
+        topBadges += `<span class="exp-badge">${t.daysLeft(remDays)}</span>`;
+      }
+
+      const photosHtml = (item.photos && item.photos.length)
+        ? `<div class="photos-grid">${item.photos.slice(0, 5).map(p => `<img src="${p}" alt="house" />`).join("")}</div>`
+        : "";
+
+      const callAction = item.isSample
+        ? `<button class="btn btn-sample-lock" disabled>${t.sampleLockedBtn}</button>`
+        : `<a class="btn btn-call" href="tel:${item.phone}">${t.callBtn} (${item.phone})</a>`;
+
+      const ownerActions = item.isSample
+        ? ""
+        : `
+          <button class="btn btn-edit" onclick="startEdit('${item.id}')">${t.editBtn}</button>
+          <button class="btn btn-del" onclick="deleteHouse('${item.id}')">${t.delBtn}</button>
+        `;
+
+      const shareText = `${title} - ${loc} (${numPrice} ${t.perMonth})`;
+
+      return `
+        <div class="card">
+          <div class="card-top">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">${topBadges}</div>
+            <span class="price">${numPrice} ${t.perMonth}</span>
+          </div>
+          <div class="title">${title}</div>
+          <div class="meta">📍 ${loc}<br/>${desc}</div>
+          ${photosHtml}
+          <div class="actions">
+            ${callAction}
+            <a class="btn btn-tg" href="https://t.me/share/url?url=${encodeURIComponent(location.href)}&text=${encodeURIComponent(shareText)}" target="_blank">${t.shareBtn}</a>
+            ${ownerActions}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function saveHouse() {
+    const t = i18n[lang];
+    const cfg = loadSettings();
+    const editId = document.getElementById("editId").value.trim();
+    const title = document.getElementById("pTitle").value.trim();
+    const loc = document.getElementById("pLoc").value.trim();
+    const type = document.getElementById("pType").value;
+    const price = document.getElementById("pPrice").value.trim();
+    const phone = document.getElementById("pPhone").value.trim();
+    const desc = document.getElementById("pDesc").value.trim();
+    const payRef = document.getElementById("pPayRef").value.trim();
+
+    if (!title || !loc || !price || !phone) {
+      alert(t.alertRequired);
+      return;
+    }
+
+    if (!editId && cfg.paidMode && !payRef) {
+      alert(t.alertPayRefRequired);
+      return;
+    }
+
+    const userHouses = loadUserHouses();
+    const photosToSave = currentPhotos.slice(0, 5);
+
+    if (editId) {
+      const idx = userHouses.findIndex(x => x.id === editId);
+      if (idx !== -1) {
+        userHouses[idx] = {
+          ...userHouses[idx],
+          title, loc, type, price, phone, desc,
+          photos: photosToSave.length ? photosToSave : (userHouses[idx].photos || []),
+          am: { title, loc, desc },
+          en: { title, loc, desc }
+        };
+      }
+      saveUserHouses(userHouses);
+      cancelEdit();
+      alert(t.alertUpdated);
+    } else {
+      const newItem = {
+        id: "house-" + Date.now(),
+        isSample: false,
+        title, loc, type, price, phone, desc,
+        payRef: cfg.paidMode ? payRef : "FREE",
+        photos: photosToSave,
+        createdAt: Date.now(),
+        am: { title, loc, desc },
+        en: { title, loc, desc }
+      };
+      userHouses.unshift(newItem);
+      saveUserHouses(userHouses);
+      resetFormFields();
+      alert(t.alertSaved);
+    }
+
+    switchTab("home", document.getElementById("tabHome"));
+    renderHouses();
+  }
+
+  function startEdit(id) {
+    const userHouses = loadUserHouses();
+    const item = userHouses.find(x => x.id === id);
+    if (!item) return;
+
+    document.getElementById("editId").value = item.id;
+    document.getElementById("pTitle").value = item.title || "";
+    document.getElementById("pLoc").value = item.loc || "";
+    document.getElementById("pType").value = item.type || "condo";
+    document.getElementById("pPrice").value = String(item.price || "").replace(/,/g, "");
+    document.getElementById("pPhone").value = item.phone || "";
+    document.getElementById("pDesc").value = item.desc || "";
+    currentPhotos = (item.photos || []).slice(0, 5);
+    renderPhotoPreview();
+    document.getElementById("cancelEditBtn").style.display = "block";
+    applyTranslations();
+    switchTab("post", document.getElementById("tabPost"));
+  }
+
+  function cancelEdit() {
+    document.getElementById("editId").value = "";
+    document.getElementById("cancelEditBtn").style.display = "none";
+    resetFormFields();
+    applyTranslations();
+  }
+
+  function resetFormFields() {
+    document.getElementById("pTitle").value = "";
+    document.getElementById("pLoc").value = "";
+    document.getElementById("pPrice").value = "";
+    document.getElementById("pPhone").value = "";
+    document.getElementById("pDesc").value = "";
+    document.getElementById("pPayRef").value = "";
+    document.getElementById("pPhotos").value = "";
+    currentPhotos = [];
+    renderPhotoPreview();
+  }
+
+  function deleteHouse(id) {
+    const t = i18n[lang];
+    if (!confirm(t.confirmDel)) return;
+    const updated = loadUserHouses().filter(x => x.id !== id);
+    saveUserHouses(updated);
+    renderHouses();
+  }
+
+  function switchTab(name, btn) {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.getElementById("view-" + name).classList.add("active");
+    btn.classList.add("active");
+  }
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+
+  let deferredPrompt;
+  const installBtn = document.getElementById("installBtn");
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.style.display = "inline-block";
+  });
+  async function installApp() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    installBtn.style.display = "none";
+  }
+
+  applyTranslations();
+  renderHouses();
+</script>
+</body>
+</html>

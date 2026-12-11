@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>የባለቤት ቁጥጥር | አከራይ ተከራይ</title>
+  <style>
+    body { background: #0f172a; color: #f8fafc; font-family: system-ui, sans-serif; padding: 18px; max-width: 500px; margin: 0 auto; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    h1 { font-size: 18px; color: #f59e0b; margin-bottom: 6px; }
+    p { font-size: 13px; color: #94a3b8; margin-bottom: 12px; line-height: 1.5; }
+    label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
+    input, select { width: 100%; background: #0f172a; border: 1px solid #334155; color: #fff; padding: 11px; border-radius: 10px; margin-bottom: 12px; }
+    button { width: 100%; background: #f59e0b; color: #000; border: none; padding: 12px; border-radius: 10px; font-weight: 800; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="card" id="loginCard">
+    <h1>🔐 የባለቤት መቆጣጠሪያ (አየለ ዳጮ)</h1>
+    <p>ይህ ገጽ ለአንተ ብቻ የተዘጋጀ ነው። የባለቤት ኮድህን አስገባ።</p>
+    <label>የባለቤት ኮድ (Password)</label>
+    <input type="password" id="passInput" placeholder="••••••••" />
+    <button onclick="unlock()">ግባ</button>
+  </div>
+
+  <div class="card" id="panelCard" style="display:none;">
+    <h1>⚙️ የክፍያ እና የፖስት ቁጥጥር</h1>
+    <p>ለጊዜው OFF (ነጻ) አድርገው፤ ወደፊት በክፍያ ማድረግ ስትፈልግ ON አድርገው።</p>
+
+    <label>የክፍያ ፖስት ሁኔታ (FREE / PAID)</label>
+    <select id="paidMode">
+      <option value="false">OFF - ነጻ (FREE)</option>
+      <option value="true">ON - በክፍያ (PAID)</option>
+    </select>
+
+    <label>የፖስት ክፍያ መጠን (በብር)</label>
+    <input type="number" id="feeBirr" />
+
+    <label>የክፍያ ዘዴ</label>
+    <select id="method">
+      <option value="Telebirr">Telebirr</option>
+      <option value="CBE">CBE</option>
+    </select>
+
+    <label>የአንተ Telebirr ወይም CBE አካውንት</label>
+    <input type="text" id="account" />
+
+    <button onclick="save()">ለውጡን አስቀምጥ</button>
+  </div>
+
+  <script>
+    const SECRET = "Ayuleo2026";
+    const def = { paidMode: false, feeBirr: 100, method: "Telebirr", account: "0911000000" };
+
+    function unlock() {
+      if (document.getElementById("passInput").value.trim() !== SECRET) {
+        alert("የተሳሳተ ኮድ ነው።");
+        return;
+      }
+      const cfg = { ...def, ...JSON.parse(localStorage.getItem("akeray_settings_cfg") || "{}") };
+      document.getElementById("paidMode").value = String(cfg.paidMode);
+      document.getElementById("feeBirr").value = cfg.feeBirr;
+      document.getElementById("method").value = cfg.method;
+      document.getElementById("account").value = cfg.account;
+      document.getElementById("loginCard").style.display = "none";
+      document.getElementById("panelCard").style.display = "block";
+    }
+
+    function save() {
+      const cfg = {
+        paidMode: document.getElementById("paidMode").value === "true",
+        feeBirr: Math.max(0, Number(document.getElementById("feeBirr").value || 0)),
+        method: document.getElementById("method").value,
+        account: document.getElementById("account").value.trim() || "0911000000"
+      };
+      localStorage.setItem("akeray_settings_cfg", JSON.stringify(cfg));
+      alert("ተቀምጧል! አሁን የፖስት ሁኔታው፡ " + (cfg.paidMode ? "PAID (በክፍያ)" : "FREE (ነጻ)"));
+    }
+  </script>
+</body>
+</html>
